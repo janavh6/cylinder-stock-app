@@ -364,7 +364,9 @@ window.CYLINDER_SUPABASE = {
   url: "https://cfgbskcdhdupstlgdbwy.supabase.co",
   publishableKey: "sb_publishable_9FdVHMqjVYN5mHc4MlaJIQ_KAqVTuxH",
   movementFunction: "cylinder-movement",
-  allowedEmail: "jana.vheerden6@gmail.com"
+  allowedEmail: "jana.vheerden6@gmail.com",
+  temporaryAllowedEmail: "sales.redlinegasnwelding@gmail.com",
+  temporaryAccessExpiresAt: "2027-01-02T22:00:00.000Z"
 };
 if (!window.supabase || !window.supabase.createClient) {
   document.addEventListener("DOMContentLoaded", () => {
@@ -1916,6 +1918,8 @@ refresh();
  const signIn=document.getElementById("googleSignIn");
  const signOut=document.getElementById("googleSignOut");
  const allowed=String(cfg?.allowedEmail||"").toLowerCase();
+ const temporaryAllowed=String(cfg?.temporaryAllowedEmail||"").toLowerCase();
+ const temporaryExpiresAt=Date.parse(cfg?.temporaryAccessExpiresAt||"");
  function setMessage(text){if(message)message.textContent=text||"";}
  function lock(text){
   if(gate)gate.hidden=false;
@@ -1925,9 +1929,10 @@ refresh();
  }
  function unlock(user){
   const email=String(user?.email||"").toLowerCase();
-  if(email!==allowed){
+  const isTemporary=email===temporaryAllowed && Number.isFinite(temporaryExpiresAt) && Date.now()<temporaryExpiresAt;
+  if(email!==allowed && !isTemporary){
    if(client)client.auth.signOut().catch(()=>{});
-   lock("This Google account is not authorised. Please use the approved account.");
+   lock(email===temporaryAllowed ? "Temporary access has expired. Please sign in with the owner account." : "This Google account is not authorised. Please use the approved account.");
    return;
   }
   if(gate)gate.hidden=true;
