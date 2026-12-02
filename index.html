@@ -1310,7 +1310,7 @@ async function loadDailyReport(){
     const customerMap=new Map(customers.map(x=>[x.id,x]));
     const typeMap=new Map(types.map(x=>[x.id,x]));
     const cylMap=new Map(cylinders.map(x=>[x.id,x]));
-    const rows=movements.map(m=>{const c=cylMap.get(m.cylinder_id)||{};const t=typeMap.get(c.cylinder_type_id)||{};const customer=customerMap.get(m.customer_id);return {...m,barcode:c.barcode||'—',gas_type:t.gas_type||'',stock_code:t.stock_code||'',description:t.description||'',customer_name:customer?.name||'—'};});
+    const rows=movements.map(m=>{const c=cylMap.get(m.cylinder_id)||{};const t=typeMap.get(c.cylinder_type_id)||{};const customer=customerMap.get(m.customer_id)||customerMap.get(c.customer_id);return {...m,barcode:c.barcode||'—',gas_type:t.gas_type||'',stock_code:t.stock_code||'',description:t.description||'',customer_name:customer?.name||'—'};});
     const counts={OUT:0,RETURN:0,'SUPPLIER IN':0,'SUPPLIER OUT':0,OTHER:0};
     rows.forEach(r=>{const a=dailyActionClass(r.movement_type);counts[a]=(counts[a]||0)+1});
     const typeCounts={};
@@ -1847,7 +1847,7 @@ refresh();
     const customerMap=new Map(customers.map(x=>[x.id,x]));
     const typeMap=new Map(types.map(x=>[x.id,x]));
     const cylMap=new Map(cylinders.map(x=>[x.id,x]));
-    const rows=movements.map(m=>{const c=cylMap.get(m.cylinder_id)||{},t=typeMap.get(c.cylinder_type_id)||{},cu=customerMap.get(m.customer_id);return {...m,barcode:c.barcode||'—',status:c.status||'',gas_type:t.gas_type||'',stock_code:t.stock_code||'',description:t.description||'',customer_name:cu?.name||'—'}});
+    const rows=movements.map(m=>{const c=cylMap.get(m.cylinder_id)||{},t=typeMap.get(c.cylinder_type_id)||{},cu=customerMap.get(m.customer_id)||customerMap.get(c.customer_id);return {...m,barcode:c.barcode||'—',status:c.status||'',gas_type:t.gas_type||'',stock_code:t.stock_code||'',description:t.description||'',customer_name:cu?.name||'—'}});
     return {rows,customers,types,cylinders};
   }
   function supplierStatusLabel(s){const m={IN_STOCK:'Full — In Stock',WITH_CUSTOMER:'With Customer',WITH_SUPPLIER:'With Supplier',RETURNED_EMPTY:'Returned / Empty'};return m[s]||String(s||'—').replace(/_/g,' ')}
